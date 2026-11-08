@@ -240,7 +240,7 @@
 ## 关于
 
 - **开发者**：AZS3604
-- **版本**：1.1.0.1
+- **版本**：1.1.1.0
 - **框架**：基于 ClassIsland Plugin SDK 开发，使用 Avalonia UI 框架
 - **声明**：此插件由 AI 开发
 - **许可证**：[GNU General Public License v3.0](LICENSE)
