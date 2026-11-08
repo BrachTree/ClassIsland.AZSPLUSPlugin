@@ -1,5 +1,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Text;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Media;
@@ -14,9 +16,9 @@ namespace ClassIsland.AZSMYPlugin.Views;
 
 /// <summary>
 /// 文本轮播显示组件。从 txt 文件读取句子，按设定的时长随机或顺序轮播显示。
-/// 支持淡入淡出、上下左右滚动过渡动画，长文本水平滚动（仅单句），以及自定义文本颜色与渐变颜色。
+/// 支持淡入淡出、上下左右滚动、打字机过渡动画，长文本水平滚动（仅单句），以及自定义文本颜色与渐变颜色。
 /// </summary>
-[ComponentInfo("A3F5E2B1-7C4D-4E8F-9A2B-5D1E7F3A6B8C", "文本轮播 - AZS.Plus", "\ue8a5", "从本地 txt 文件读取文本并轮播显示。支持单句/组句/混合句式、五种过渡动画（淡入淡出、上下左右滚动）、长文本水平滚动（<long> 标记）、自定义文本颜色与渐变颜色（如 <#FF0000#00FF00#0000FF>）、自定义时长、随机/顺序轮播。早期版本，可能存在些许问题。此插件由 AI 开发。")]
+[ComponentInfo("A3F5E2B1-7C4D-4E8F-9A2B-5D1E7F3A6B8C", "文本轮播 - AZS.Plus", "\ue8a5", "从本地 txt 文件读取文本并轮播显示。支持单句/组句/混合句式、六种过渡动画（淡入淡出、上下左右滚动、打字机/模拟打字）、长文本水平滚动（<long> 标记）、自定义文本颜色与渐变颜色（如 <#FF0000#00FF00#0000FF>）、自定义时长、随机/顺序轮播。早期版本，可能存在些许问题。此插件由 AI 开发。")]
 public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
 {
     private class DisplayEntry
@@ -60,7 +62,7 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
         /// </summary>
         public bool ShowAttachedSuffix { get; set; } = false;
         /// <summary>
-        /// 动画类型覆盖。null/空 = 使用组件设置，A-E = 指定动画类型。
+        /// 动画类型覆盖。null/空 = 使用组件设置，A-F = 指定动画类型。
         /// </summary>
         public string? AnimationTypeOverride { get; set; }
         /// <summary>
@@ -93,6 +95,11 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
         new DoubleTransition { Property = TranslateTransform.XProperty, Duration = TimeSpan.FromMilliseconds(300) },
         new DoubleTransition { Property = TranslateTransform.YProperty, Duration = TimeSpan.FromMilliseconds(300) }
     };
+
+    /// <summary>
+    /// 打字机动画中显示在文本末尾的模拟光标。
+    /// </summary>
+    private const string TypewriterCaret = "|";
 
     // 水平滚动状态
     private readonly DispatcherTimer _scrollTimer = new() { Interval = TimeSpan.FromMilliseconds(16) };
@@ -477,7 +484,7 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
 
     /// <summary>
     /// 解析动画类型。优先使用条目覆盖，否则使用组件设置。
-    /// A=淡入淡出(0)，B=向上滚动(1)，C=向下滚动(2)，D=向左滚动(3)，E=向右滚动(4)
+    /// A=淡入淡出(0)，B=向上滚动(1)，C=向下滚动(2)，D=向左滚动(3)，E=向右滚动(4)，F=打字机(5)
     /// </summary>
     private int ResolveAnimationType(DisplayEntry entry)
     {
@@ -490,6 +497,7 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
                 "C" => 2,
                 "D" => 3,
                 "E" => 4,
+                "F" => 5,
                 _ => Settings.AnimationType
             };
         }
@@ -535,6 +543,7 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
                     case 2: await ApplyScrollVerticalAsync(entry, false, transMs); break;
                     case 3: await ApplyScrollHorizontalAsync(entry, true, transMs); break;
                     case 4: await ApplyScrollHorizontalAsync(entry, false, transMs); break;
+                    case 5: await ApplyTypewriterAsync(entry); break;
                     default: await ApplyFadeAsync(entry, transMs); break;
                 }
             }
@@ -563,6 +572,59 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
         MainTextBlock.Foreground = TextBrushFactory.Create(entry.Color, entry.GradientColors);
         MainTextBlock.Opacity = 1;
         await Task.Delay(transMs);
+    }
+
+    /// <summary>
+    /// 打字机过渡：清空旧文本后从第一个字开始逐字显示出新文本，模拟打字效果。
+    /// 打字总时长约为该句显示时长的一半（限制在 80ms~4s 之间），打字完成后停留在完整文本上，
+    /// 所以不会因为打字动画而拖慢切换间隔。
+    /// </summary>
+    private async Task ApplyTypewriterAsync(DisplayEntry entry)
+    {
+        SetXYInstant(0, 0);
+        MainTextBlock.Opacity = 1;
+        MainTextBlock.Foreground = TextBrushFactory.Create(entry.Color, entry.GradientColors);
+
+        string text = entry.Text;
+        if (string.IsNullOrEmpty(text))
+        {
+            MainTextBlock.Text = "";
+            return;
+        }
+
+        // 以「字素」为单位切分，避免把 emoji 等代理对拆成半个字符。
+        var boundaries = new List<int>(text.Length + 1) { 0 };
+        int charCount = 0;
+        foreach (var rune in text.EnumerateRunes())
+        {
+            charCount += rune.Utf16SequenceLength;
+            boundaries.Add(charCount);
+        }
+        int total = boundaries.Count - 1;
+
+        // 打字节奏：总时长约为显示时长的一半，并限制在 80ms~4s 之间，避免极短或极长时长下节奏失控。
+        double typingMs = TypewriterAnimation.GetTypingDurationMs(entry.Duration);
+        var stopwatch = Stopwatch.StartNew();
+        int shown = 1;
+        MainTextBlock.Text = text[..boundaries[1]] + TypewriterCaret;
+
+        while (shown < total)
+        {
+            double progress = stopwatch.Elapsed.TotalMilliseconds / typingMs;
+            int target = TypewriterAnimation.GetRevealCount(progress, total);
+
+            if (target > shown)
+            {
+                shown = target;
+                MainTextBlock.Text = text[..boundaries[shown]] + TypewriterCaret;
+            }
+
+            if (shown >= total) break;
+            await Task.Delay(16);
+        }
+
+        // 打字完成：去掉光标，显示完整文本。
+        MainTextBlock.Text = text;
     }
 
     private async Task ApplyScrollVerticalAsync(DisplayEntry entry, bool scrollUp, int transMs)

@@ -100,7 +100,7 @@ public class TextCyclerSettings : ObservableRecipient
     }
 
     /// <summary>
-    /// 过渡动画类型。0=淡入淡出，1=向上滚动，2=向下滚动，3=向左滚动，4=向右滚动
+    /// 过渡动画类型。0=淡入淡出，1=向上滚动，2=向下滚动，3=向左滚动，4=向右滚动，5=打字机（逐字显示）
     /// </summary>
     public int AnimationType
     {

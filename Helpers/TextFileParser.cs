@@ -15,8 +15,8 @@ namespace ClassIsland.AZSMYPlugin.Helpers;
 ///
 /// 支持的格式（颜色均可有可无，默认白色）：
 /// 1. 单句：  句子 &lt;显示时长&gt; &lt;颜色或渐变色&gt; &lt;滚动速度px&gt; &lt;是否滚动完暂停&gt; &lt;long&gt;
-/// 2. 组：    [句子1&lt;颜色或渐变色&gt; 句子2 句子3 &lt;每句显示时长&gt; &lt;是否禁用过渡动画&gt; &lt;动画类型A-E&gt;]
-/// 3. 混合：  句子&lt;颜色或渐变色&gt; [句子1 句子2 句子3 &lt;每句时长&gt; &lt;是否禁用过渡动画&gt; &lt;动画类型A-E&gt;]
+/// 2. 组：    [句子1&lt;颜色或渐变色&gt; 句子2 句子3 &lt;每句显示时长&gt; &lt;是否禁用过渡动画&gt; &lt;动画类型A-F&gt;]
+/// 3. 混合：  句子&lt;颜色或渐变色&gt; [句子1 句子2 句子3 &lt;每句时长&gt; &lt;是否禁用过渡动画&gt; &lt;动画类型A-F&gt;]
 ///
 /// 参数说明：
 /// - &lt;显示时长&gt;：纯数字，如 &lt;5&gt; 表示5秒。&lt;50px&gt; 带px后缀则识别为滚动速度。
@@ -26,7 +26,7 @@ namespace ClassIsland.AZSMYPlugin.Helpers;
 /// - &lt;是否滚动完暂停&gt;：true=滚动完成后暂停在末尾，false=循环滚动。默认 true。
 /// - &lt;long&gt;：标记为长文本（需水平滚动）。不写则不滚动。
 /// - &lt;是否禁用过渡动画&gt;：true=禁用过渡动画，false=跟随组件设置。默认 false。
-/// - &lt;动画类型A-E&gt;：A=淡入淡出，B=向上滚动，C=向下滚动，D=向左滚动，E=向右滚动。默认 B。
+/// - &lt;动画类型A-F&gt;：A=淡入淡出，B=向上滚动，C=向下滚动，D=向左滚动，E=向右滚动，F=打字机（逐字显示）。默认 B。
 ///   仅组内句子生效，单句使用组件设置中的动画类型。
 ///
 /// 颜色和渐变色既可以作为独立参数（如 句子 &lt;#FF0000&gt;、句子 &lt;#FF0000#00FF00&gt;），
@@ -192,8 +192,8 @@ public static class TextFileParser
 
     /// <summary>
     /// 解析组内容。
-    /// 组尾部参数顺序：&lt;每句时长&gt; &lt;是否禁用过渡动画&gt; &lt;动画类型A-E&gt; &lt;渐变色&gt;
-    /// 类型模式：num, bool, string(A-E)
+    /// 组尾部参数顺序：&lt;每句时长&gt; &lt;是否禁用过渡动画&gt; &lt;动画类型A-F&gt; &lt;渐变色&gt;
+    /// 类型模式：num, bool, string(A-F)
     /// 注意：组内不支持滚动，不解析滚动速度和暂停参数。
     /// 组末尾的独立渐变色参数作为组内所有句子的默认渐变色。
     /// </summary>
@@ -553,14 +553,14 @@ public static class TextFileParser
     }
 
     /// <summary>
-    /// 尝试解析动画类型参数。A=淡入淡出，B=向上滚动，C=向下滚动，D=向左滚动，E=向右滚动。
+    /// 尝试解析动画类型参数。A=淡入淡出，B=向上滚动，C=向下滚动，D=向左滚动，E=向右滚动，F=打字机。
     /// </summary>
     private static bool TryParseAnimationType(string str, out string animType)
     {
         animType = "";
         if (string.IsNullOrWhiteSpace(str)) return false;
         str = str.Trim().ToUpperInvariant();
-        if (str.Length == 1 && str[0] >= 'A' && str[0] <= 'E')
+        if (str.Length == 1 && str[0] >= 'A' && str[0] <= 'F')
         {
             animType = str;
             return true;

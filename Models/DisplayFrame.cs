@@ -39,7 +39,7 @@ public class DisplayFrame
 
     /// <summary>
     /// 组内过渡动画类型。
-    /// A=淡入淡出，B=向上滚动，C=向下滚动，D=向左滚动，E=向右滚动。
+    /// A=淡入淡出，B=向上滚动，C=向下滚动，D=向左滚动，E=向右滚动，F=打字机（逐字显示）。
     /// 默认 B（向上滚动）。仅当过渡动画启用时生效。
     /// </summary>
     public string GroupAnimationType { get; set; } = "B";

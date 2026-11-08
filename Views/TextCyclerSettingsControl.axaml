@@ -67,8 +67,8 @@
             <!-- 过渡动画类型 -->
             <StackPanel Spacing="6">
                 <TextBlock Text="过渡动画类型" FontWeight="SemiBold" />
-                <TextBlock Text="选择切换句子时的动画效果。"
-                           FontSize="12" Opacity="0.6" />
+                <TextBlock Text="选择切换句子时的动画效果。打字机 = 逐字显示，模拟打字。"
+                           FontSize="12" Opacity="0.6" TextWrapping="Wrap" />
                 <ComboBox SelectedIndex="{Binding Settings.AnimationType, Mode=TwoWay}"
                           Width="150">
                     <ComboBoxItem>淡入淡出</ComboBoxItem>
@@ -76,6 +76,7 @@
                     <ComboBoxItem>向下滚动</ComboBoxItem>
                     <ComboBoxItem>向左滚动</ComboBoxItem>
                     <ComboBoxItem>向右滚动</ComboBoxItem>
+                    <ComboBoxItem>打字机</ComboBoxItem>
                 </ComboBox>
             </StackPanel>
 
