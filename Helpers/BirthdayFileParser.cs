@@ -3,9 +3,9 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using ClassIsland.AZSMYPlugin.Models;
+using ClassIsland.AZSPlusPlugin.Models;
 
-namespace ClassIsland.AZSMYPlugin.Helpers;
+namespace ClassIsland.AZSPlusPlugin.Helpers;
 
 /// <summary>
 /// 解析生日表格文件。支持：

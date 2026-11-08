@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Avalonia.Media;
-using ClassIsland.AZSMYPlugin.Models;
+using ClassIsland.AZSPlusPlugin.Models;
 
-namespace ClassIsland.AZSMYPlugin.Helpers;
+namespace ClassIsland.AZSPlusPlugin.Helpers;
 
 /// <summary>
 /// 解析文本文件，将每一行转换为 <see cref="DisplayFrame"/>。

@@ -1,10 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using ClassIsland.AZSMYPlugin.Models.ComponentSettings;
+using ClassIsland.AZSPlusPlugin.Models.ComponentSettings;
 using ClassIsland.Core.Abstractions.Controls;
 
-namespace ClassIsland.AZSMYPlugin.Views;
+namespace ClassIsland.AZSPlusPlugin.Views;
 
 /// <summary>
 /// 生日显示组件的设置界面。

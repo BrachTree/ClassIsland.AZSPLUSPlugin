@@ -1,6 +1,6 @@
 using Avalonia.Media;
 
-namespace ClassIsland.AZSMYPlugin.Models;
+namespace ClassIsland.AZSPlusPlugin.Models;
 
 /// <summary>
 /// 表示一个要显示的文本项（单句）。

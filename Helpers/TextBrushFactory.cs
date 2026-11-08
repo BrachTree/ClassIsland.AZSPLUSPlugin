@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
 
-namespace ClassIsland.AZSMYPlugin.Helpers;
+namespace ClassIsland.AZSPlusPlugin.Helpers;
 
 /// <summary>
 /// 根据单色或渐变色创建文本画刷。

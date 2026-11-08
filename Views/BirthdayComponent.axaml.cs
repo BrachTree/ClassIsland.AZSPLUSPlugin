@@ -3,12 +3,12 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Threading;
-using ClassIsland.AZSMYPlugin.Models;
-using ClassIsland.AZSMYPlugin.Models.ComponentSettings;
+using ClassIsland.AZSPlusPlugin.Models;
+using ClassIsland.AZSPlusPlugin.Models.ComponentSettings;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Attributes;
 
-namespace ClassIsland.AZSMYPlugin.Views;
+namespace ClassIsland.AZSPlusPlugin.Views;
 
 /// <summary>
 /// 生日显示组件。从表格文档导入生日，显示今日过生日的人数与名字。

@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
-using ClassIsland.AZSMYPlugin.Helpers;
-using ClassIsland.AZSMYPlugin.Models;
+using ClassIsland.AZSPlusPlugin.Helpers;
+using ClassIsland.AZSPlusPlugin.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace ClassIsland.AZSMYPlugin.Models.ComponentSettings;
+namespace ClassIsland.AZSPlusPlugin.Models.ComponentSettings;
 
 /// <summary>
 /// 生日显示组件的设置。

@@ -1,4 +1,4 @@
-namespace ClassIsland.AZSMYPlugin.Models;
+namespace ClassIsland.AZSPlusPlugin.Models;
 
 /// <summary>
 /// 表示文件中的一行——一个显示帧。可以是单句、一组句子，或单句 + 组合的混合形式。

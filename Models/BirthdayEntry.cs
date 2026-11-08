@@ -1,4 +1,4 @@
-namespace ClassIsland.AZSMYPlugin.Models;
+namespace ClassIsland.AZSPlusPlugin.Models;
 
 /// <summary>
 /// 一条生日信息。只保存姓名与月/日，不保存年份。

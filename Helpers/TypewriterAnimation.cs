@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace ClassIsland.AZSMYPlugin.Helpers;
+namespace ClassIsland.AZSPlusPlugin.Helpers;
 
 /// <summary>
 /// 打字机动画（逐字显示 / 逐字删除）的时间与文字切分计算。

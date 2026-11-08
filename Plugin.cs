@@ -1,11 +1,11 @@
 using ClassIsland.Core.Abstractions;
 using ClassIsland.Core.Attributes;
 using ClassIsland.Core.Extensions.Registry;
-using ClassIsland.AZSMYPlugin.Views;
+using ClassIsland.AZSPlusPlugin.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace ClassIsland.AZSMYPlugin;
+namespace ClassIsland.AZSPlusPlugin;
 
 [PluginEntrance]
 public class Plugin : PluginBase

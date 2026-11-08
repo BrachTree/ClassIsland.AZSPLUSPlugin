@@ -6,13 +6,13 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Media;
 using Avalonia.Threading;
-using ClassIsland.AZSMYPlugin.Helpers;
-using ClassIsland.AZSMYPlugin.Models;
-using ClassIsland.AZSMYPlugin.Models.ComponentSettings;
+using ClassIsland.AZSPlusPlugin.Helpers;
+using ClassIsland.AZSPlusPlugin.Models;
+using ClassIsland.AZSPlusPlugin.Models.ComponentSettings;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Attributes;
 
-namespace ClassIsland.AZSMYPlugin.Views;
+namespace ClassIsland.AZSPlusPlugin.Views;
 
 /// <summary>
 /// 文本轮播显示组件。从 txt 文件读取句子，按设定的时长随机或顺序轮播显示。
