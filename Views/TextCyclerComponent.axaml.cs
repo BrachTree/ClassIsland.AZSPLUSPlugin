@@ -576,6 +576,7 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
 
     /// <summary>
     /// 打字机过渡：先逐字删除旧文本（退格效果），再从第一个字开始逐字显示出新文本，模拟打字效果。
+    /// 删除阶段保留旧文本原有的颜色/渐变色，等旧文本删完、开始输入新文本时才切换为新句的颜色。
     /// 删除 + 打字的总时长约为该句显示时长的一半（限制在 80ms~4s 之间），动画完成后停留在完整文本上，
     /// 所以不会因为打字动画而拖慢切换间隔。
     /// </summary>
@@ -583,7 +584,6 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
     {
         SetXYInstant(0, 0);
         MainTextBlock.Opacity = 1;
-        MainTextBlock.Foreground = TextBrushFactory.Create(entry.Color, entry.GradientColors);
 
         string oldText = MainTextBlock.Text ?? "";
         string newText = entry.Text;
@@ -594,8 +594,12 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
         var (deleteMs, typeMs) = TypewriterAnimation.SplitTypingDuration(
             TypewriterAnimation.GetTypingDurationMs(entry.Duration), oldCount, newCount);
 
+        // 先删旧文本：此时沿用旧文本原来的颜色，避免刚开始删除就变色。
         if (oldCount > 0)
             await PlayTypewriterFramesAsync(oldText, oldCount, deleteMs, deleting: true);
+
+        // 旧文本删完后，才把颜色/渐变色切换为新句的设置，再逐字输入新文本。
+        MainTextBlock.Foreground = TextBrushFactory.Create(entry.Color, entry.GradientColors);
         if (newCount > 0)
             await PlayTypewriterFramesAsync(newText, newCount, typeMs, deleting: false);
 
