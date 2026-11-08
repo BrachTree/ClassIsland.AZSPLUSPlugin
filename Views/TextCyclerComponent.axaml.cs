@@ -18,7 +18,7 @@ namespace ClassIsland.AZSMYPlugin.Views;
 /// 文本轮播显示组件。从 txt 文件读取句子，按设定的时长随机或顺序轮播显示。
 /// 支持淡入淡出、上下左右滚动、打字机过渡动画，长文本水平滚动（仅单句），以及自定义文本颜色与渐变颜色。
 /// </summary>
-[ComponentInfo("A3F5E2B1-7C4D-4E8F-9A2B-5D1E7F3A6B8C", "文本轮播 - AZS.Plus", "\ue8a5", "从本地 txt 文件读取文本并轮播显示。支持单句/组句/混合句式、六种过渡动画（淡入淡出、上下左右滚动、打字机/模拟打字）、长文本水平滚动（<long> 标记）、自定义文本颜色与渐变颜色（如 <#FF0000#00FF00#0000FF>）、自定义时长、随机/顺序轮播。早期版本，可能存在些许问题。此插件由 AI 开发。")]
+[ComponentInfo("A3F5E2B1-7C4D-4E8F-9A2B-5D1E7F3A6B8C", "文本轮播 - AZS.Plus", "\ue8a5", "从本地 txt 文件读取文本并轮播显示。支持单句/组句/混合句式、六种过渡动画（淡入淡出、上下左右滚动、打字机：先逐字删除旧文本再逐字输入新文本）、长文本水平滚动（<long> 标记）、自定义文本颜色与渐变颜色（如 <#FF0000#00FF00#0000FF>）、自定义时长、随机/顺序轮播。早期版本，可能存在些许问题。此插件由 AI 开发。")]
 public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
 {
     private class DisplayEntry
@@ -575,8 +575,8 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
     }
 
     /// <summary>
-    /// 打字机过渡：清空旧文本后从第一个字开始逐字显示出新文本，模拟打字效果。
-    /// 打字总时长约为该句显示时长的一半（限制在 80ms~4s 之间），打字完成后停留在完整文本上，
+    /// 打字机过渡：先逐字删除旧文本（退格效果），再从第一个字开始逐字显示出新文本，模拟打字效果。
+    /// 删除 + 打字的总时长约为该句显示时长的一半（限制在 80ms~4s 之间），动画完成后停留在完整文本上，
     /// 所以不会因为打字动画而拖慢切换间隔。
     /// </summary>
     private async Task ApplyTypewriterAsync(DisplayEntry entry)
@@ -585,46 +585,56 @@ public partial class TextCyclerComponent : ComponentBase<TextCyclerSettings>
         MainTextBlock.Opacity = 1;
         MainTextBlock.Foreground = TextBrushFactory.Create(entry.Color, entry.GradientColors);
 
-        string text = entry.Text;
-        if (string.IsNullOrEmpty(text))
-        {
-            MainTextBlock.Text = "";
-            return;
-        }
+        string oldText = MainTextBlock.Text ?? "";
+        string newText = entry.Text;
+        int oldCount = TypewriterAnimation.CountRunes(oldText);
+        int newCount = TypewriterAnimation.CountRunes(newText);
 
-        // 以「字素」为单位切分，避免把 emoji 等代理对拆成半个字符。
-        var boundaries = new List<int>(text.Length + 1) { 0 };
-        int charCount = 0;
-        foreach (var rune in text.EnumerateRunes())
-        {
-            charCount += rune.Utf16SequenceLength;
-            boundaries.Add(charCount);
-        }
-        int total = boundaries.Count - 1;
+        // 总时长固定为该句显示时长的一半，再按「旧文本字数 : 新文本字数」拆分给删除与输入两段。
+        var (deleteMs, typeMs) = TypewriterAnimation.SplitTypingDuration(
+            TypewriterAnimation.GetTypingDurationMs(entry.Duration), oldCount, newCount);
 
-        // 打字节奏：总时长约为显示时长的一半，并限制在 80ms~4s 之间，避免极短或极长时长下节奏失控。
-        double typingMs = TypewriterAnimation.GetTypingDurationMs(entry.Duration);
+        if (oldCount > 0)
+            await PlayTypewriterFramesAsync(oldText, oldCount, deleteMs, deleting: true);
+        if (newCount > 0)
+            await PlayTypewriterFramesAsync(newText, newCount, typeMs, deleting: false);
+
+        // 动画完成：去掉光标，显示完整文本。
+        MainTextBlock.Text = newText;
+    }
+
+    /// <summary>
+    /// 播放一段打字机动画帧：<paramref name="deleting"/> 为 true 时逐字删除，
+    /// 否则逐字显示；<paramref name="durationMs"/> 为 0 时直接完成。
+    /// 以「字素」为单位切分，避免把 emoji 等代理对拆成半个字符。
+    /// </summary>
+    private async Task PlayTypewriterFramesAsync(string text, int total, double durationMs, bool deleting)
+    {
+        if (total <= 0 || durationMs <= 0) return;
+
+        int[] boundaries = TypewriterAnimation.GetRuneBoundaries(text);
+        string Frame(int done) => deleting
+            ? TypewriterAnimation.BuildDeletingFrame(text, boundaries, total - done, TypewriterCaret)
+            : TypewriterAnimation.BuildTypingFrame(text, boundaries, done, TypewriterCaret);
+
         var stopwatch = Stopwatch.StartNew();
-        int shown = 1;
-        MainTextBlock.Text = text[..boundaries[1]] + TypewriterCaret;
+        int done = 1;
+        MainTextBlock.Text = Frame(done);
 
-        while (shown < total)
+        while (done < total)
         {
-            double progress = stopwatch.Elapsed.TotalMilliseconds / typingMs;
+            double progress = stopwatch.Elapsed.TotalMilliseconds / durationMs;
             int target = TypewriterAnimation.GetRevealCount(progress, total);
 
-            if (target > shown)
+            if (target > done)
             {
-                shown = target;
-                MainTextBlock.Text = text[..boundaries[shown]] + TypewriterCaret;
+                done = target;
+                MainTextBlock.Text = Frame(done);
             }
 
-            if (shown >= total) break;
+            if (done >= total) break;
             await Task.Delay(16);
         }
-
-        // 打字完成：去掉光标，显示完整文本。
-        MainTextBlock.Text = text;
     }
 
     private async Task ApplyScrollVerticalAsync(DisplayEntry entry, bool scrollUp, int transMs)
