@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Linq;
+using ClassIsland.AZSPlusPlugin.Helpers;
 using ClassIsland.AZSPlusPlugin.Models;
 using ClassIsland.AZSPlusPlugin.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -35,11 +36,29 @@ public class AzsPlusSettingsPageViewModel : ObservableObject
     public string FileStatusText => _reminderService.GetFileStatusText();
 
     /// <summary>
-    /// 已选择的提前提醒天数的描述。
+    /// 已选择的提醒天数的描述。
     /// </summary>
     public string AdvanceDaysSummary => Settings.EnabledAdvanceDays.Count == 0
-        ? "还没有选择提醒天数，目前不会发出任何生日提醒。"
-        : $"将在生日前 {string.Join("、", Settings.EnabledAdvanceDays.Select(x => $"{x} 天"))} 提醒。";
+        ? "还没有选择任何提醒时间点，目前不会发出生日提醒。"
+        : $"将在 {string.Join("、", Settings.EnabledAdvanceDays.Select(x => x == 0 ? "生日当天" : $"生日前 {x} 天"))} 提醒。";
+
+    /// <summary>
+    /// 遮罩内容的预览文字（使用第一条示例生日）。
+    /// </summary>
+    public string MaskContentPreview
+    {
+        get
+        {
+            var sample = new[]
+            {
+                new BirthdayReminder(
+                    new BirthdayEntry { Name = "张三", Month = 3, Day = 8 },
+                    3,
+                    DateTime.Today.AddDays(3))
+            };
+            return ReminderTextFormatter.FormatContent(Settings.MaskContentTemplate, sample);
+        }
+    }
 
     /// <summary>
     /// 「当天课程结束后」选项是否被选中。
@@ -126,7 +145,11 @@ public class AzsPlusSettingsPageViewModel : ObservableObject
             case nameof(AzsPlusSettings.Remind7DaysBefore):
             case nameof(AzsPlusSettings.Remind3DaysBefore):
             case nameof(AzsPlusSettings.Remind1DayBefore):
+            case nameof(AzsPlusSettings.RemindOnBirthday):
                 OnPropertyChanged(nameof(AdvanceDaysSummary));
+                break;
+            case nameof(AzsPlusSettings.MaskContentTemplate):
+                OnPropertyChanged(nameof(MaskContentPreview));
                 break;
             case nameof(AzsPlusSettings.TimingMode):
                 OnPropertyChanged(nameof(IsAfterSchoolMode));

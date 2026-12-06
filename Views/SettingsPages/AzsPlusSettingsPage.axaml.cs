@@ -11,7 +11,7 @@ namespace ClassIsland.AZSPlusPlugin.Views.SettingsPages;
 /// <summary>
 /// AZS.Plus 插件设置页面，包含生日强提醒相关设置。
 /// </summary>
-[SettingsPageInfo("classisland.azsplus", "AZS.Plus", "\uE8AC", "\uE8AC")]
+[SettingsPageInfo("classisland.azsplus", "AZS.Plus", "\uEF27", "\uEF26")]
 public partial class AzsPlusSettingsPage : SettingsPageBase
 {
     private readonly AzsPlusSettingsService _settingsService;

@@ -52,6 +52,23 @@ public sealed class AzsPlusSettingsService
                 var settings = JsonSerializer.Deserialize<AzsPlusSettings>(json, JsonOptions);
                 if (settings != null)
                 {
+                    // 旧版设置文件中没有「生日当天提醒」字段。升级到 1.1.2.0 后强提醒默认关闭，
+                    // 这里也把旧设置视为关闭，避免用户升级后被意外弹出的全屏提醒打扰。
+                    if (!json.Contains("\"RemindOnBirthday\"", StringComparison.Ordinal))
+                    {
+                        settings.BirthdayReminderEnabled = false;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(settings.MaskText))
+                    {
+                        settings.MaskText = AzsPlusSettings.DefaultMaskText;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(settings.MaskContentTemplate))
+                    {
+                        settings.MaskContentTemplate = AzsPlusSettings.DefaultMaskContentTemplate;
+                    }
+
                     return settings;
                 }
             }

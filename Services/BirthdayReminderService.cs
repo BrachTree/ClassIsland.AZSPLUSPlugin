@@ -135,6 +135,10 @@ public sealed class BirthdayReminderService
     /// <summary>
     /// 获取当天的提醒时机。返回 <see langword="null"/> 表示当天不提醒。
     /// </summary>
+    /// <remarks>
+    /// 选择「当天课程结束后」时优先使用当天最后一节课的结束时间；如果当天没有课程安排
+    /// （例如周末、假期，或课程表尚未加载），则退回到设置中的指定时间，保证当天仍然能收到提醒。
+    /// </remarks>
     public TimeSpan? GetReminderTimeOfDay()
     {
         if (Settings.TimingMode == BirthdayReminderTiming.CustomTime)
@@ -144,18 +148,22 @@ public sealed class BirthdayReminderService
 
         try
         {
-            if (!_lessonsService.IsClassPlanEnabled || !_lessonsService.IsClassPlanLoaded)
+            if (_lessonsService.IsClassPlanEnabled && _lessonsService.IsClassPlanLoaded)
             {
-                return null;
+                var afterSchoolTime = _lessonsService.CurrentClassPlan?.ValidTimeLayoutItems
+                    .LastOrDefault(x => x.TimeType is 0 or 1)?.EndTime;
+                if (afterSchoolTime is { } endTime)
+                {
+                    return endTime;
+                }
             }
-
-            return _lessonsService.CurrentClassPlan?.ValidTimeLayoutItems
-                .LastOrDefault(x => x.TimeType is 0 or 1)?.EndTime;
         }
         catch
         {
-            return null;
+            // 课程表读取失败时回退到指定时间。
         }
+
+        return Settings.CustomReminderTime;
     }
 
     /// <summary>

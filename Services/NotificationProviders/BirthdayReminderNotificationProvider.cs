@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Avalonia.Threading;
+using ClassIsland.AZSPlusPlugin.Helpers;
 using ClassIsland.AZSPlusPlugin.Models;
 using ClassIsland.Core.Abstractions.Services;
 using ClassIsland.Core.Abstractions.Services.NotificationProviders;
@@ -13,10 +13,10 @@ using NotificationSettings = ClassIsland.Shared.Models.Notification.Notification
 namespace ClassIsland.AZSPlusPlugin.Services.NotificationProviders;
 
 /// <summary>
-/// 生日强提醒：在生日前指定的天数发出全屏遮罩提醒。
+/// 生日强提醒：在生日前指定的天数（含生日当天）发出全屏遮罩提醒。
 /// </summary>
 [NotificationProviderInfo("A3D8F1C2-7B64-4E9A-9C15-6D2E8F0A5B73", "生日强提醒", "\ue8ac",
-    "在生日前 7 天 / 3 天 / 1 天发出醒目提醒，提醒时机可设为当天课程结束后或指定时间。")]
+    "在生日当天以及生日前 7 天 / 3 天 / 1 天发出醒目提醒，提醒时机可设为当天课程结束后或指定时间。")]
 public class BirthdayReminderNotificationProvider : NotificationProviderBase
 {
     private readonly AzsPlusSettingsService _settingsService;
@@ -126,11 +126,11 @@ public class BirthdayReminderNotificationProvider : NotificationProviderBase
     {
         var maskDuration = TimeSpan.FromSeconds(Math.Clamp(Settings.MaskDurationSeconds, 3, 60));
         var maskContent = NotificationContent.CreateTwoIconsMask(
-            isTest ? "生日提醒（测试）" : "生日提醒",
+            ReminderTextFormatter.FormatMaskText(Settings.MaskText, isTest),
             rightIcon: "\ue8ac",
             factory: content => content.Duration = maskDuration);
         var overlayContent = NotificationContent.CreateSimpleTextContent(
-            BuildOverlayText(reminders),
+            ReminderTextFormatter.FormatContent(Settings.MaskContentTemplate, reminders),
             content => content.Duration = TimeSpan.FromSeconds(30));
 
         ShowNotification(new NotificationRequest
@@ -146,17 +146,5 @@ public class BirthdayReminderNotificationProvider : NotificationProviderBase
                 IsSpeechEnabled = false
             }
         });
-    }
-
-    private static string BuildOverlayText(IReadOnlyList<BirthdayReminder> reminders)
-    {
-        var lines = reminders.Select(reminder => reminder.DaysUntil switch
-        {
-            0 => $"今天是「{reminder.Entry.Name}」的生日（{reminder.BirthdayDate:M月d日}），别忘了送上祝福！",
-            1 => $"明天是「{reminder.Entry.Name}」的生日（{reminder.BirthdayDate:M月d日}）。",
-            _ => $"还有 {reminder.DaysUntil} 天是「{reminder.Entry.Name}」的生日（{reminder.BirthdayDate:M月d日}）。"
-        });
-
-        return string.Join("\n", lines) + "\n记得提前准备生日祝福哦！";
     }
 }

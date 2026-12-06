@@ -27,18 +27,31 @@ public enum BirthdayReminderTiming
 /// </summary>
 public class AzsPlusSettings : ObservableObject
 {
-    private bool _birthdayReminderEnabled = true;
+    /// <summary>
+    /// 遮罩文字的默认值。
+    /// </summary>
+    public const string DefaultMaskText = "生日提醒";
+
+    /// <summary>
+    /// 遮罩内容的默认模板。
+    /// </summary>
+    public const string DefaultMaskContentTemplate = "{days}是{names}的生日（{date}），别忘了哦";
+
+    private bool _birthdayReminderEnabled;
     private bool _remind7DaysBefore;
     private bool _remind3DaysBefore;
     private bool _remind1DayBefore = true;
+    private bool _remindOnBirthday = true;
     private string _birthdayFilePath = "";
     private BirthdayReminderTiming _timingMode = BirthdayReminderTiming.AfterSchool;
     private int _customReminderMinutes = 12 * 60;
     private int _maskDurationSeconds = 10;
+    private string _maskText = DefaultMaskText;
+    private string _maskContentTemplate = DefaultMaskContentTemplate;
     private string _lastNotifiedDate = "";
 
     /// <summary>
-    /// 是否启用生日强提醒。
+    /// 是否启用生日强提醒。默认关闭。
     /// </summary>
     public bool BirthdayReminderEnabled
     {
@@ -71,6 +84,15 @@ public class AzsPlusSettings : ObservableObject
     {
         get => _remind1DayBefore;
         set => SetProperty(ref _remind1DayBefore, value);
+    }
+
+    /// <summary>
+    /// 是否在生日当天提醒。
+    /// </summary>
+    public bool RemindOnBirthday
+    {
+        get => _remindOnBirthday;
+        set => SetProperty(ref _remindOnBirthday, value);
     }
 
     /// <summary>
@@ -116,6 +138,24 @@ public class AzsPlusSettings : ObservableObject
     }
 
     /// <summary>
+    /// 强提醒遮罩上显示的文字。
+    /// </summary>
+    public string MaskText
+    {
+        get => _maskText;
+        set => SetProperty(ref _maskText, value);
+    }
+
+    /// <summary>
+    /// 强提醒遮罩内容的模板，支持 {days}、{names}、{date}、{count} 占位符。
+    /// </summary>
+    public string MaskContentTemplate
+    {
+        get => _maskContentTemplate;
+        set => SetProperty(ref _maskContentTemplate, value);
+    }
+
+    /// <summary>
     /// 上次发送生日提醒的日期（yyyy-MM-dd），用于避免同一天重复提醒。
     /// </summary>
     public string LastNotifiedDate
@@ -135,7 +175,7 @@ public class AzsPlusSettings : ObservableObject
     }
 
     /// <summary>
-    /// 获取已选择的提前提醒天数。
+    /// 获取已选择的提醒天数（0 表示生日当天）。
     /// </summary>
     [JsonIgnore]
     public IReadOnlyList<int> EnabledAdvanceDays
@@ -143,6 +183,11 @@ public class AzsPlusSettings : ObservableObject
         get
         {
             var days = new List<int>();
+            if (RemindOnBirthday)
+            {
+                days.Add(0);
+            }
+
             if (Remind7DaysBefore)
             {
                 days.Add(7);
@@ -163,7 +208,7 @@ public class AzsPlusSettings : ObservableObject
     }
 
     /// <summary>
-    /// 当任意提前提醒天数选项被修改时，通知 <see cref="EnabledAdvanceDays"/> 变化。
+    /// 当任意提醒天数选项被修改时，通知 <see cref="EnabledAdvanceDays"/> 变化。
     /// </summary>
     public void NotifyAdvanceDaysChanged()
     {
@@ -171,13 +216,13 @@ public class AzsPlusSettings : ObservableObject
     }
 
     /// <summary>
-    /// 已启用的提前提醒天数是否为非空。
+    /// 已启用的提醒天数是否为非空。
     /// </summary>
     [JsonIgnore]
     public bool HasEnabledAdvanceDays => EnabledAdvanceDays.Count > 0;
 
     /// <summary>
-    /// 检查是否有任何提前提醒天数被选中。
+    /// 检查是否有任何提醒天数被选中。
     /// </summary>
     public bool ValidateAdvanceDays()
     {
@@ -185,11 +230,16 @@ public class AzsPlusSettings : ObservableObject
     }
 
     /// <summary>
-    /// 已选天数的可读描述，例如「7 天、1 天」。
+    /// 已选天数的可读描述，例如「当天、7 天、1 天」。
     /// </summary>
     public string GetEnabledAdvanceDaysText()
     {
         var days = EnabledAdvanceDays;
-        return days.Count == 0 ? "未选择" : string.Join("、", days.Select(x => $"{x} 天"));
+        return days.Count == 0 ? "未选择" : string.Join("、", days.Select(FormatDay));
+    }
+
+    private static string FormatDay(int days)
+    {
+        return days == 0 ? "当天" : $"{days} 天";
     }
 }
