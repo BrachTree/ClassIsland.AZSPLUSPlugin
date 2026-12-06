@@ -4,6 +4,7 @@ using System.Linq;
 using Avalonia.Threading;
 using ClassIsland.AZSPlusPlugin.Helpers;
 using ClassIsland.AZSPlusPlugin.Models;
+using ClassIsland.AZSPlusPlugin.Views;
 using ClassIsland.Core.Abstractions.Services;
 using ClassIsland.Core.Abstractions.Services.NotificationProviders;
 using ClassIsland.Core.Attributes;
@@ -145,10 +146,12 @@ public class BirthdayReminderNotificationProvider : NotificationProviderBase
         var contentText = ReminderTextFormatter.FormatContent(Settings.MaskContentTemplate,
             Settings.BirthdayDayContentTemplate, reminders);
 
-        var maskContent = NotificationContent.CreateTwoIconsMask(
-            maskText,
-            rightIcon: "\ue8ac",
-            factory: content => content.Duration = maskDuration);
+        // 遮罩背景由 BirthdayMaskContent 绘制成蛋糕色；Color 同时用于提醒的涟漪特效颜色。
+        var maskContent = new NotificationContent(new BirthdayMaskContent(maskText))
+        {
+            Color = BirthdayMaskContent.CakeBackgroundBrush,
+            Duration = maskDuration
+        };
         var overlayContent = NotificationContent.CreateSimpleTextContent(
             contentText,
             content => content.Duration = TimeSpan.FromSeconds(30));
