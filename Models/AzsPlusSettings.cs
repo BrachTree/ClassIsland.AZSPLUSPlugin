@@ -1,0 +1,195 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace ClassIsland.AZSPlusPlugin.Models;
+
+/// <summary>
+/// 生日强提醒的提醒时机。
+/// </summary>
+public enum BirthdayReminderTiming
+{
+    /// <summary>
+    /// 在当天的课程结束后提醒。
+    /// </summary>
+    AfterSchool,
+
+    /// <summary>
+    /// 在指定的时间提醒。
+    /// </summary>
+    CustomTime
+}
+
+/// <summary>
+/// AZS.Plus 插件的全局设置。
+/// </summary>
+public class AzsPlusSettings : ObservableObject
+{
+    private bool _birthdayReminderEnabled = true;
+    private bool _remind7DaysBefore;
+    private bool _remind3DaysBefore;
+    private bool _remind1DayBefore = true;
+    private string _birthdayFilePath = "";
+    private BirthdayReminderTiming _timingMode = BirthdayReminderTiming.AfterSchool;
+    private int _customReminderMinutes = 12 * 60;
+    private int _maskDurationSeconds = 10;
+    private string _lastNotifiedDate = "";
+
+    /// <summary>
+    /// 是否启用生日强提醒。
+    /// </summary>
+    public bool BirthdayReminderEnabled
+    {
+        get => _birthdayReminderEnabled;
+        set => SetProperty(ref _birthdayReminderEnabled, value);
+    }
+
+    /// <summary>
+    /// 是否在生日前 7 天提醒。
+    /// </summary>
+    public bool Remind7DaysBefore
+    {
+        get => _remind7DaysBefore;
+        set => SetProperty(ref _remind7DaysBefore, value);
+    }
+
+    /// <summary>
+    /// 是否在生日前 3 天提醒。
+    /// </summary>
+    public bool Remind3DaysBefore
+    {
+        get => _remind3DaysBefore;
+        set => SetProperty(ref _remind3DaysBefore, value);
+    }
+
+    /// <summary>
+    /// 是否在生日前 1 天提醒。
+    /// </summary>
+    public bool Remind1DayBefore
+    {
+        get => _remind1DayBefore;
+        set => SetProperty(ref _remind1DayBefore, value);
+    }
+
+    /// <summary>
+    /// 生日表格文件路径。与「生日显示」组件使用相同的文件格式。
+    /// </summary>
+    public string BirthdayFilePath
+    {
+        get => _birthdayFilePath;
+        set => SetProperty(ref _birthdayFilePath, value);
+    }
+
+    /// <summary>
+    /// 提醒时机。
+    /// </summary>
+    public BirthdayReminderTiming TimingMode
+    {
+        get => _timingMode;
+        set => SetProperty(ref _timingMode, value);
+    }
+
+    /// <summary>
+    /// 指定提醒时间（以当天 0 点起的分钟数保存）。
+    /// </summary>
+    public int CustomReminderMinutes
+    {
+        get => _customReminderMinutes;
+        set
+        {
+            if (SetProperty(ref _customReminderMinutes, Math.Clamp(value, 0, 23 * 60 + 59)))
+            {
+                OnPropertyChanged(nameof(CustomReminderTime));
+            }
+        }
+    }
+
+    /// <summary>
+    /// 强提醒遮罩的显示时长（秒）。
+    /// </summary>
+    public int MaskDurationSeconds
+    {
+        get => _maskDurationSeconds;
+        set => SetProperty(ref _maskDurationSeconds, Math.Clamp(value, 3, 60));
+    }
+
+    /// <summary>
+    /// 上次发送生日提醒的日期（yyyy-MM-dd），用于避免同一天重复提醒。
+    /// </summary>
+    public string LastNotifiedDate
+    {
+        get => _lastNotifiedDate;
+        set => SetProperty(ref _lastNotifiedDate, value);
+    }
+
+    /// <summary>
+    /// 指定提醒时间。
+    /// </summary>
+    [JsonIgnore]
+    public TimeSpan CustomReminderTime
+    {
+        get => TimeSpan.FromMinutes(CustomReminderMinutes);
+        set => CustomReminderMinutes = (int)(value.TotalMinutes + 0.5);
+    }
+
+    /// <summary>
+    /// 获取已选择的提前提醒天数。
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyList<int> EnabledAdvanceDays
+    {
+        get
+        {
+            var days = new List<int>();
+            if (Remind7DaysBefore)
+            {
+                days.Add(7);
+            }
+
+            if (Remind3DaysBefore)
+            {
+                days.Add(3);
+            }
+
+            if (Remind1DayBefore)
+            {
+                days.Add(1);
+            }
+
+            return days;
+        }
+    }
+
+    /// <summary>
+    /// 当任意提前提醒天数选项被修改时，通知 <see cref="EnabledAdvanceDays"/> 变化。
+    /// </summary>
+    public void NotifyAdvanceDaysChanged()
+    {
+        OnPropertyChanged(nameof(EnabledAdvanceDays));
+    }
+
+    /// <summary>
+    /// 已启用的提前提醒天数是否为非空。
+    /// </summary>
+    [JsonIgnore]
+    public bool HasEnabledAdvanceDays => EnabledAdvanceDays.Count > 0;
+
+    /// <summary>
+    /// 检查是否有任何提前提醒天数被选中。
+    /// </summary>
+    public bool ValidateAdvanceDays()
+    {
+        return EnabledAdvanceDays.Count > 0;
+    }
+
+    /// <summary>
+    /// 已选天数的可读描述，例如「7 天、1 天」。
+    /// </summary>
+    public string GetEnabledAdvanceDaysText()
+    {
+        var days = EnabledAdvanceDays;
+        return days.Count == 0 ? "未选择" : string.Join("、", days.Select(x => $"{x} 天"));
+    }
+}

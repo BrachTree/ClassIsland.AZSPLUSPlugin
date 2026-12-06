@@ -1,0 +1,122 @@
+<ci:SettingsPageBase x:Class="ClassIsland.AZSPlusPlugin.Views.SettingsPages.AzsPlusSettingsPage"
+                     xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:ci="http://classisland.tech/schemas/xaml/core"
+                     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+                     xmlns:local="clr-namespace:ClassIsland.AZSPlusPlugin.Views.SettingsPages">
+    <ScrollViewer>
+        <StackPanel Classes="settings-container animated-intro" MaxWidth="900">
+            <ci:IconText Glyph="&#xE8AC;" Text="AZS.Plus 生日强提醒" Margin="0 0 0 4"/>
+            <TextBlock Classes="l-instructive" TextWrapping="Wrap"
+                       Text="生日强提醒会在生日到来前的指定天数发出醒目的全屏遮罩提醒。提醒名单来自下方选择的生日表格文件，与「生日显示」组件使用相同的表格格式（支持 .xlsx / .csv / .txt / .tsv）。"/>
+            <Separator Margin="0 12 0 4"/>
+
+            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE8AC;}"
+                                       Header="启用生日强提醒"
+                                       Description="关闭后将不会发出任何生日提醒。"
+                                       IsExpanded="True">
+                <controls:SettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Settings.BirthdayReminderEnabled, Mode=TwoWay}"/>
+                </controls:SettingsExpander.Footer>
+            </controls:SettingsExpander>
+
+            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE88D;}"
+                                       Header="生日表格文件"
+                                       Description="从表格文档导入生日名单。表格中需要包含「姓名」与「生日」两列。"
+                                       IsExpanded="True">
+                <controls:SettingsExpanderItem Content="文件路径">
+                    <controls:SettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBox MinWidth="220" MaxWidth="360" IsReadOnly="True"
+                                     Watermark="（未选择文件）"
+                                     Text="{Binding Settings.BirthdayFilePath, Mode=OneWay}"
+                                     VerticalAlignment="Center"/>
+                            <Button Content="浏览…" Click="ButtonBrowseFile_OnClick" VerticalAlignment="Center"/>
+                            <Button Content="刷新" Click="ButtonRefreshFile_OnClick" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </controls:SettingsExpanderItem.Footer>
+                </controls:SettingsExpanderItem>
+                <controls:SettingsExpanderItem Content="加载状态">
+                    <TextBlock Text="{Binding FileStatusText}" TextWrapping="Wrap" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                </controls:SettingsExpanderItem>
+            </controls:SettingsExpander>
+
+            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE787;}"
+                                       Header="提前提醒天数"
+                                       Description="可以同时选择多个时间点，例如在生日前 7 天和前 1 天各提醒一次。"
+                                       IsExpanded="True">
+                <controls:SettingsExpanderItem Content="提前 7 天提醒">
+                    <controls:SettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.Remind7DaysBefore, Mode=TwoWay}"/>
+                    </controls:SettingsExpanderItem.Footer>
+                </controls:SettingsExpanderItem>
+                <controls:SettingsExpanderItem Content="提前 3 天提醒">
+                    <controls:SettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.Remind3DaysBefore, Mode=TwoWay}"/>
+                    </controls:SettingsExpanderItem.Footer>
+                </controls:SettingsExpanderItem>
+                <controls:SettingsExpanderItem Content="提前 1 天提醒">
+                    <controls:SettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.Remind1DayBefore, Mode=TwoWay}"/>
+                    </controls:SettingsExpanderItem.Footer>
+                </controls:SettingsExpanderItem>
+                <controls:SettingsExpanderItem Content="提醒安排">
+                    <TextBlock Text="{Binding AdvanceDaysSummary}" TextWrapping="Wrap" Opacity="0.8"
+                               VerticalAlignment="Center"/>
+                </controls:SettingsExpanderItem>
+            </controls:SettingsExpander>
+
+            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE4C4;}"
+                                       Header="提醒时机"
+                                       Description="选择一天中什么时候发出当天的生日提醒。"
+                                       IsExpanded="True">
+                <controls:SettingsExpanderItem Content="当天课程结束后">
+                    <StackPanel Spacing="6">
+                        <RadioButton GroupName="AzsPlusBirthdayTiming" Content="当天课程结束后提醒"
+                                     IsChecked="{Binding IsAfterSchoolMode, Mode=TwoWay}"/>
+                        <TextBlock Text="当天的课程（包括课间）全部结束后发出提醒。当天没有课程安排时不会提醒。"
+                                   TextWrapping="Wrap" FontSize="12" Opacity="0.6"/>
+                    </StackPanel>
+                </controls:SettingsExpanderItem>
+                <controls:SettingsExpanderItem Content="指定时间">
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <RadioButton GroupName="AzsPlusBirthdayTiming" Content="在指定时间提醒"
+                                         VerticalAlignment="Center"
+                                         IsChecked="{Binding IsCustomTimeMode, Mode=TwoWay}"/>
+                            <TimePicker SelectedTime="{Binding CustomTimeValue, Mode=TwoWay}"
+                                        IsEnabled="{Binding IsCustomTimeEnabled}"
+                                        MinuteIncrement="5" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="每天到达该时间后，如果当天有需要提醒的生日，就会发出强提醒（当天只提醒一次）。"
+                                   TextWrapping="Wrap" FontSize="12" Opacity="0.6"/>
+                    </StackPanel>
+                </controls:SettingsExpanderItem>
+            </controls:SettingsExpander>
+
+            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xEA2F;}"
+                                       Header="提醒效果"
+                                       Description="强提醒会显示全屏遮罩并置顶，同时播放提醒特效。"
+                                       IsExpanded="False">
+                <controls:SettingsExpanderItem Content="遮罩停留时长">
+                    <controls:SettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <NumericUpDown Value="{Binding MaskDurationValue, Mode=TwoWay}"
+                                           Minimum="3" Maximum="60" Increment="1"
+                                           FormatString="0" MinWidth="120" VerticalAlignment="Center"/>
+                            <TextBlock Text="秒" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </controls:SettingsExpanderItem.Footer>
+                </controls:SettingsExpanderItem>
+            </controls:SettingsExpander>
+
+            <Separator Margin="0 12 0 4"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0 4 0 0">
+                <Button Content="发送测试提醒" Click="ButtonTestReminder_OnClick"/>
+                <TextBlock Text="立即发送一条生日强提醒示例，用于检查提醒效果。"
+                           FontSize="12" Opacity="0.6" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</ci:SettingsPageBase>
