@@ -61,6 +61,25 @@ public class AzsPlusSettingsPageViewModel : ObservableObject
     }
 
     /// <summary>
+    /// 生日当天遮罩内容的预览文字（使用示例生日）。
+    /// </summary>
+    public string BirthdayDayContentPreview
+    {
+        get
+        {
+            var sample = new[]
+            {
+                new BirthdayReminder(
+                    new BirthdayEntry { Name = "张三", Month = 3, Day = 8 },
+                    0,
+                    DateTime.Today)
+            };
+            return ReminderTextFormatter.FormatContent(Settings.MaskContentTemplate,
+                Settings.BirthdayDayContentTemplate, sample);
+        }
+    }
+
+    /// <summary>
     /// 「当天课程结束后」选项是否被选中。
     /// </summary>
     public bool? IsAfterSchoolMode
@@ -150,6 +169,10 @@ public class AzsPlusSettingsPageViewModel : ObservableObject
                 break;
             case nameof(AzsPlusSettings.MaskContentTemplate):
                 OnPropertyChanged(nameof(MaskContentPreview));
+                OnPropertyChanged(nameof(BirthdayDayContentPreview));
+                break;
+            case nameof(AzsPlusSettings.BirthdayDayContentTemplate):
+                OnPropertyChanged(nameof(BirthdayDayContentPreview));
                 break;
             case nameof(AzsPlusSettings.TimingMode):
                 OnPropertyChanged(nameof(IsAfterSchoolMode));

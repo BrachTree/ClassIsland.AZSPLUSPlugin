@@ -69,6 +69,16 @@ public sealed class AzsPlusSettingsService
                         settings.MaskContentTemplate = AzsPlusSettings.DefaultMaskContentTemplate;
                     }
 
+                    if (string.IsNullOrWhiteSpace(settings.BirthdayDayMaskText))
+                    {
+                        settings.BirthdayDayMaskText = AzsPlusSettings.DefaultBirthdayDayMaskText;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(settings.BirthdayDayContentTemplate))
+                    {
+                        settings.BirthdayDayContentTemplate = AzsPlusSettings.DefaultBirthdayDayContentTemplate;
+                    }
+
                     return settings;
                 }
             }

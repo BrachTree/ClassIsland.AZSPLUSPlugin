@@ -37,6 +37,16 @@ public class AzsPlusSettings : ObservableObject
     /// </summary>
     public const string DefaultMaskContentTemplate = "{days}是{names}的生日（{date}），别忘了哦";
 
+    /// <summary>
+    /// 生日当天遮罩文字的默认值。
+    /// </summary>
+    public const string DefaultBirthdayDayMaskText = "生日快乐！";
+
+    /// <summary>
+    /// 生日当天遮罩内容的默认模板。
+    /// </summary>
+    public const string DefaultBirthdayDayContentTemplate = "今天是{names}的生日，生日快乐！";
+
     private bool _birthdayReminderEnabled;
     private bool _remind7DaysBefore;
     private bool _remind3DaysBefore;
@@ -48,6 +58,8 @@ public class AzsPlusSettings : ObservableObject
     private int _maskDurationSeconds = 10;
     private string _maskText = DefaultMaskText;
     private string _maskContentTemplate = DefaultMaskContentTemplate;
+    private string _birthdayDayMaskText = DefaultBirthdayDayMaskText;
+    private string _birthdayDayContentTemplate = DefaultBirthdayDayContentTemplate;
     private string _lastNotifiedDate = "";
 
     /// <summary>
@@ -153,6 +165,24 @@ public class AzsPlusSettings : ObservableObject
     {
         get => _maskContentTemplate;
         set => SetProperty(ref _maskContentTemplate, value);
+    }
+
+    /// <summary>
+    /// 生日当天强提醒遮罩上显示的文字。
+    /// </summary>
+    public string BirthdayDayMaskText
+    {
+        get => _birthdayDayMaskText;
+        set => SetProperty(ref _birthdayDayMaskText, value);
+    }
+
+    /// <summary>
+    /// 生日当天强提醒遮罩内容的模板，支持 {days}、{names}、{date}、{count} 占位符。
+    /// </summary>
+    public string BirthdayDayContentTemplate
+    {
+        get => _birthdayDayContentTemplate;
+        set => SetProperty(ref _birthdayDayContentTemplate, value);
     }
 
     /// <summary>

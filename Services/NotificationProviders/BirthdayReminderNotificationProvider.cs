@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia.Threading;
 using ClassIsland.AZSPlusPlugin.Helpers;
 using ClassIsland.AZSPlusPlugin.Models;
@@ -58,16 +59,25 @@ public class BirthdayReminderNotificationProvider : NotificationProviderBase
         try
         {
             var today = _exactTimeService.GetCurrentLocalDateTime().Date;
-            var testReminder = new BirthdayReminder(
-                new BirthdayEntry
+            var reminders = _reminderService.GetTodayReminders(today);
+            if (reminders.Count == 0)
+            {
+                // 当天没有真实生日时，用一个「当天的示例」来预览生日当天的强提醒效果。
+                reminders = new[]
                 {
-                    Name = "测试同学",
-                    Month = today.Month,
-                    Day = today.Day
-                },
-                3,
-                today.AddDays(3));
-            ShowBirthdayNotification(new[] { testReminder }, true);
+                    new BirthdayReminder(
+                        new BirthdayEntry
+                        {
+                            Name = "测试同学",
+                            Month = today.Month,
+                            Day = today.Day
+                        },
+                        0,
+                        today)
+                };
+            }
+
+            ShowBirthdayNotification(reminders, true);
         }
         catch
         {
@@ -125,12 +135,22 @@ public class BirthdayReminderNotificationProvider : NotificationProviderBase
     private void ShowBirthdayNotification(IReadOnlyList<BirthdayReminder> reminders, bool isTest)
     {
         var maskDuration = TimeSpan.FromSeconds(Math.Clamp(Settings.MaskDurationSeconds, 3, 60));
+
+        // 只有生日当天的提醒时（例如当天只有一个人过生日），使用生日专用的遮罩文字。
+        var onlyBirthdayToday = reminders.All(x => x.DaysUntil <= 0);
+        var maskText = onlyBirthdayToday
+            ? ReminderTextFormatter.FormatMaskText(Settings.BirthdayDayMaskText, isTest,
+                AzsPlusSettings.DefaultBirthdayDayMaskText)
+            : ReminderTextFormatter.FormatMaskText(Settings.MaskText, isTest);
+        var contentText = ReminderTextFormatter.FormatContent(Settings.MaskContentTemplate,
+            Settings.BirthdayDayContentTemplate, reminders);
+
         var maskContent = NotificationContent.CreateTwoIconsMask(
-            ReminderTextFormatter.FormatMaskText(Settings.MaskText, isTest),
+            maskText,
             rightIcon: "\ue8ac",
             factory: content => content.Duration = maskDuration);
         var overlayContent = NotificationContent.CreateSimpleTextContent(
-            ReminderTextFormatter.FormatContent(Settings.MaskContentTemplate, reminders),
+            contentText,
             content => content.Duration = TimeSpan.FromSeconds(30));
 
         ShowNotification(new NotificationRequest

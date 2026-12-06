@@ -20,9 +20,11 @@ public static class ReminderTextFormatter
     /// </summary>
     /// <param name="text">用户自定义的遮罩文字，为空时使用默认值。</param>
     /// <param name="isTest">是否为测试提醒。</param>
-    public static string FormatMaskText(string? text, bool isTest)
+    /// <param name="fallback">自定义文字为空时使用的默认值。</param>
+    public static string FormatMaskText(string? text, bool isTest,
+        string fallback = AzsPlusSettings.DefaultMaskText)
     {
-        var maskText = string.IsNullOrWhiteSpace(text) ? AzsPlusSettings.DefaultMaskText : text.Trim();
+        var maskText = string.IsNullOrWhiteSpace(text) ? fallback : text.Trim();
         return isTest ? $"{maskText}（测试）" : maskText;
     }
 
@@ -33,6 +35,18 @@ public static class ReminderTextFormatter
     /// <param name="reminders">需要提醒的生日列表。</param>
     public static string FormatContent(string? template, IReadOnlyList<BirthdayReminder> reminders)
     {
+        return FormatContent(template, null, reminders);
+    }
+
+    /// <summary>
+    /// 格式化遮罩内容。生日当天的内容使用单独的模板。
+    /// </summary>
+    /// <param name="template">提前提醒使用的模板，为空时使用默认模板。</param>
+    /// <param name="birthdayDayTemplate">生日当天使用的模板，为空时使用默认模板。</param>
+    /// <param name="reminders">需要提醒的生日列表。</param>
+    public static string FormatContent(string? template, string? birthdayDayTemplate,
+        IReadOnlyList<BirthdayReminder> reminders)
+    {
         if (reminders.Count == 0)
         {
             return "";
@@ -41,6 +55,9 @@ public static class ReminderTextFormatter
         var contentTemplate = string.IsNullOrWhiteSpace(template)
             ? AzsPlusSettings.DefaultMaskContentTemplate
             : template;
+        var birthdayDayContentTemplate = string.IsNullOrWhiteSpace(birthdayDayTemplate)
+            ? AzsPlusSettings.DefaultBirthdayDayContentTemplate
+            : birthdayDayTemplate;
 
         var lines = new List<string>();
         foreach (var group in reminders.GroupBy(x => x.DaysUntil).OrderBy(x => x.Key))
@@ -49,7 +66,8 @@ public static class ReminderTextFormatter
                 group.Select(x => x.Entry.Name?.Trim()).Where(x => !string.IsNullOrEmpty(x)));
             var date = group.First().BirthdayDate;
             var count = group.Count();
-            lines.Add(TokenRegex.Replace(contentTemplate, match =>
+            var groupTemplate = group.Key <= 0 ? birthdayDayContentTemplate : contentTemplate;
+            lines.Add(TokenRegex.Replace(groupTemplate, match =>
             {
                 var token = match.Groups["token"].Value.ToLowerInvariant();
                 return token switch
