@@ -136,11 +136,47 @@
                                    TextWrapping="Wrap" FontSize="12" Opacity="0.6"/>
                     </StackPanel>
                 </controls:SettingsExpanderItem>
+                <controls:SettingsExpanderItem Content="遮罩颜色">
+                    <controls:SettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Border Width="28" Height="28" CornerRadius="6"
+                                    Background="{Binding MaskColorPreview}"
+                                    BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                    VerticalAlignment="Center"/>
+                            <ComboBox MinWidth="200"
+                                      ItemsSource="{Binding ColorPresetOptions}"
+                                      SelectedIndex="{Binding SelectedColorPresetIndex, Mode=TwoWay}"
+                                      VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </controls:SettingsExpanderItem.Footer>
+                </controls:SettingsExpanderItem>
+                <controls:SettingsExpanderItem Content="隐藏 ClassIsland 自带遮罩"
+                                               Description="开启后，ClassIsland 自带的提醒只显示文字内容，不再显示强调色遮罩；插件自己的生日强提醒仍会显示所选颜色的遮罩。">
+                    <controls:SettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.HideBuiltInMask, Mode=TwoWay}"/>
+                    </controls:SettingsExpanderItem.Footer>
+                </controls:SettingsExpanderItem>
+            </controls:SettingsExpander>
+
+            <controls:SettingsExpander IconSource="{ci:FluentIconSource &#xE4C4;}"
+                                       Header="显示时长"
+                                       Description="设置强提醒遮罩以及遮罩下方内容停留在屏幕上的时间。"
+                                       IsExpanded="False">
                 <controls:SettingsExpanderItem Content="遮罩停留时长">
                     <controls:SettingsExpanderItem.Footer>
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <NumericUpDown Value="{Binding MaskDurationValue, Mode=TwoWay}"
                                            Minimum="3" Maximum="60" Increment="1"
+                                           FormatString="0" MinWidth="120" VerticalAlignment="Center"/>
+                            <TextBlock Text="秒" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </controls:SettingsExpanderItem.Footer>
+                </controls:SettingsExpanderItem>
+                <controls:SettingsExpanderItem Content="内容停留时长">
+                    <controls:SettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <NumericUpDown Value="{Binding ContentDurationValue, Mode=TwoWay}"
+                                           Minimum="5" Maximum="120" Increment="1"
                                            FormatString="0" MinWidth="120" VerticalAlignment="Center"/>
                             <TextBlock Text="秒" VerticalAlignment="Center"/>
                         </StackPanel>

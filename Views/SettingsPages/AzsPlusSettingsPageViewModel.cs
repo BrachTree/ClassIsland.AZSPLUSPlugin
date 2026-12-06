@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using Avalonia.Media;
 using ClassIsland.AZSPlusPlugin.Helpers;
 using ClassIsland.AZSPlusPlugin.Models;
 using ClassIsland.AZSPlusPlugin.Services;
@@ -147,6 +149,48 @@ public class AzsPlusSettingsPageViewModel : ObservableObject
     }
 
     /// <summary>
+    /// 强提醒内容（遮罩下方文字）的显示时长（秒）。
+    /// </summary>
+    public decimal? ContentDurationValue
+    {
+        get => Settings.ContentDurationSeconds;
+        set
+        {
+            if (value is { } duration)
+            {
+                Settings.ContentDurationSeconds = (int)Math.Round(duration);
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>
+    /// 可选的遮罩配色方案名称。
+    /// </summary>
+    public IReadOnlyList<string> ColorPresetOptions => MaskColorPalette.GetNames();
+
+    /// <summary>
+    /// 当前选中的遮罩配色方案下标。
+    /// </summary>
+    public int SelectedColorPresetIndex
+    {
+        get => Math.Clamp((int)Settings.ColorPreset, 0, ColorPresetOptions.Count - 1);
+        set
+        {
+            if (value >= 0 && value < ColorPresetOptions.Count && Settings.ColorPreset != (MaskColorPreset)value)
+            {
+                Settings.ColorPreset = (MaskColorPreset)value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>
+    /// 当前配色方案的预览画刷。
+    /// </summary>
+    public IBrush MaskColorPreview => MaskColorPalette.GetBackgroundBrush(Settings.ColorPreset);
+
+    /// <summary>
     /// 刷新生日表格文件的加载状态。
     /// </summary>
     public void RefreshFileStatus()
@@ -178,6 +222,10 @@ public class AzsPlusSettingsPageViewModel : ObservableObject
                 OnPropertyChanged(nameof(IsAfterSchoolMode));
                 OnPropertyChanged(nameof(IsCustomTimeMode));
                 OnPropertyChanged(nameof(IsCustomTimeEnabled));
+                break;
+            case nameof(AzsPlusSettings.ColorPreset):
+                OnPropertyChanged(nameof(SelectedColorPresetIndex));
+                OnPropertyChanged(nameof(MaskColorPreview));
                 break;
             default:
                 break;

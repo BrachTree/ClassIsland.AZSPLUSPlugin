@@ -23,6 +23,32 @@ public enum BirthdayReminderTiming
 }
 
 /// <summary>
+/// 生日强提醒遮罩的配色方案。
+/// </summary>
+public enum MaskColorPreset
+{
+    /// <summary>
+    /// 奶油蛋糕（淡黄色）。
+    /// </summary>
+    CreamCake,
+
+    /// <summary>
+    /// 草莓粉。
+    /// </summary>
+    Strawberry,
+
+    /// <summary>
+    /// 巧克力棕。
+    /// </summary>
+    Chocolate,
+
+    /// <summary>
+    /// 奶油渐变（多色混合）。
+    /// </summary>
+    CreamGradient
+}
+
+/// <summary>
 /// AZS.Plus 插件的全局设置。
 /// </summary>
 public class AzsPlusSettings : ObservableObject
@@ -56,6 +82,9 @@ public class AzsPlusSettings : ObservableObject
     private BirthdayReminderTiming _timingMode = BirthdayReminderTiming.AfterSchool;
     private int _customReminderMinutes = 12 * 60;
     private int _maskDurationSeconds = 10;
+    private int _contentDurationSeconds = 30;
+    private MaskColorPreset _colorPreset = MaskColorPreset.CreamGradient;
+    private bool _hideBuiltInMask = true;
     private string _maskText = DefaultMaskText;
     private string _maskContentTemplate = DefaultMaskContentTemplate;
     private string _birthdayDayMaskText = DefaultBirthdayDayMaskText;
@@ -147,6 +176,33 @@ public class AzsPlusSettings : ObservableObject
     {
         get => _maskDurationSeconds;
         set => SetProperty(ref _maskDurationSeconds, Math.Clamp(value, 3, 60));
+    }
+
+    /// <summary>
+    /// 强提醒内容（遮罩下方文字）的显示时长（秒）。
+    /// </summary>
+    public int ContentDurationSeconds
+    {
+        get => _contentDurationSeconds;
+        set => SetProperty(ref _contentDurationSeconds, Math.Clamp(value, 5, 120));
+    }
+
+    /// <summary>
+    /// 遮罩配色方案。
+    /// </summary>
+    public MaskColorPreset ColorPreset
+    {
+        get => _colorPreset;
+        set => SetProperty(ref _colorPreset, value);
+    }
+
+    /// <summary>
+    /// 是否隐藏 ClassIsland 自带的提醒遮罩底色，只保留插件遮罩（自带提醒则直接显示文字内容）。
+    /// </summary>
+    public bool HideBuiltInMask
+    {
+        get => _hideBuiltInMask;
+        set => SetProperty(ref _hideBuiltInMask, value);
     }
 
     /// <summary>

@@ -146,15 +146,20 @@ public class BirthdayReminderNotificationProvider : NotificationProviderBase
         var contentText = ReminderTextFormatter.FormatContent(Settings.MaskContentTemplate,
             Settings.BirthdayDayContentTemplate, reminders);
 
-        // 遮罩背景由 BirthdayMaskContent 绘制成蛋糕色；Color 同时用于提醒的涟漪特效颜色。
-        var maskContent = new NotificationContent(new BirthdayMaskContent(maskText))
+        // 遮罩颜色取自设置中的配色方案；Color 同时用于提醒的涟漪特效颜色。
+        var backgroundBrush = MaskColorPalette.GetBackgroundBrush(Settings.ColorPreset);
+        var textBrush = MaskColorPalette.GetTextBrush(Settings.ColorPreset);
+        var maskContent = new NotificationContent(
+            new BirthdayMaskContent(maskText, backgroundBrush, textBrush, () => Settings.HideBuiltInMask))
         {
-            Color = BirthdayMaskContent.CakeBackgroundBrush,
+            Color = backgroundBrush,
             Duration = maskDuration
         };
+        var contentDuration =
+            TimeSpan.FromSeconds(Math.Clamp(Settings.ContentDurationSeconds, 5, 120));
         var overlayContent = NotificationContent.CreateSimpleTextContent(
             contentText,
-            content => content.Duration = TimeSpan.FromSeconds(30));
+            content => content.Duration = contentDuration);
 
         ShowNotification(new NotificationRequest
         {

@@ -31,5 +31,9 @@ public class Plugin : PluginBase
 
         // 注册生日强提醒提供方
         services.AddNotificationProvider<BirthdayReminderNotificationProvider>();
+
+        // 注册遮罩接管服务（隐藏 ClassIsland 自带提醒遮罩的底色）
+        services.AddSingleton<MaskOverrideService>();
+        services.AddHostedService(provider => provider.GetRequiredService<MaskOverrideService>());
     }
 }
